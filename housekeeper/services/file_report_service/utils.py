@@ -22,19 +22,23 @@ def get_files_table(rows: list[dict], header: str, file_names: bool, compact=Fal
     table.title = f"[not italic]:scroll:[/] {header} [not italic]:scroll:[/]"
     table.add_column("ID")
     table.add_column("File name")
+    table.add_column("File type")
     table.add_column("Tags")
     if compact:
         rows = squash_names(rows)
     for i, file_obj in enumerate(rows, 1):
         file_tags = ", ".join(tag["name"] for tag in file_obj["tags"])
+        file_type: str = file_obj.get("file_type") or ""
         file_path = Path(file_obj["full_path"])
         if file_names:
             file_path = file_path.name
 
         if i % 2 == 0:
-            table.add_row(str(file_obj["id"]), f"[yellow]{file_path}[/yellow]", file_tags)
+            table.add_row(
+                str(file_obj["id"]), f"[yellow]{file_path}[/yellow]", file_type, file_tags
+            )
         else:
-            table.add_row(str(file_obj["id"]), f"[cyan]{file_path}[/cyan]", file_tags)
+            table.add_row(str(file_obj["id"]), f"[cyan]{file_path}[/cyan]", file_type, file_tags)
     return table
 
 

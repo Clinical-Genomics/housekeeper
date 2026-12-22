@@ -7,7 +7,11 @@ from pytest_mock import MockerFixture
 from rich.table import Table
 
 from housekeeper.cli.get import files_cmd
-from housekeeper.services.file_report_service.utils import _get_suffix, squash_names
+from housekeeper.services.file_report_service.utils import (
+    _get_suffix,
+    get_files_table,
+    squash_names,
+)
 from housekeeper.store.models import Bundle, File, Version
 from housekeeper.store.store import Store
 from tests.cli.conftest import populated_context
@@ -217,3 +221,27 @@ def test_get_suffix():
     # THEN assert filename parsing *does* split name into (prefix, integer, suffix)
     assert (split_name1, "", "") != _get_suffix(split_name1)
     assert (split_name2, "", "") != _get_suffix(split_name2)
+
+
+def test_files_table_shows_file_type_before_tags():
+    """Test that the files table has a file type column placed just before the tags column."""
+    # GIVEN a formatted file row with a file type and a tag
+    rows = [
+        {
+            "id": 1,
+            "full_path": "path/to/file.vcf",
+            "path": "path/to/file.vcf",
+            "file_type": "vcf",
+            "tags": [{"id": 1, "name": "variants"}],
+        }
+    ]
+
+    # WHEN building the files table
+    table = get_files_table(rows=rows, header="Local files", file_names=False)
+
+    # THEN the file type column is the second to last, just before tags
+    headers = [column.header for column in table.columns]
+    assert headers[-2:] == ["File type", "Tags"]
+
+    # THEN the file type value is shown in that column
+    assert list(table.columns[-2].cells) == ["vcf"]
