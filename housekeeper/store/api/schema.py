@@ -40,6 +40,7 @@ class FileSchema(ma.Schema):
         required=True, error_messages={"required": "Full file path is required."}
     )
     archive = ma.fields.Boolean(default=False)
+    file_type = ma.fields.Str(allow_none=True)
     tags = ma.fields.List(ma.fields.Nested(TagSchema), required=True)
 
 
