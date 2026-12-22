@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+from click.testing import CliRunner
 from pytest_mock import MockerFixture
 from rich.table import Table
 
@@ -85,8 +86,9 @@ def test_get_files_tag(populated_context, cli_runner, vcf_tag_name):
         assert file.path in result.output
 
 
-def test_get_files_with_file_type(populated_context, store, cli_runner, vcf_tag_name):
+def test_get_files_with_file_type(populated_context: dict, store: Store, vcf_tag_name: str):
     """Test to get files with a specific file type from a populated store"""
+    cli_runner = CliRunner()
     # GIVEN a store with a file with a file type vcf
 
     vcf_file = File(file_type="vcf", path="path/to/vcf/file")
@@ -106,9 +108,9 @@ def test_get_files_with_file_type(populated_context, store, cli_runner, vcf_tag_
     assert other_file.path not in result.output
 
 
-def test_get_files_with_multiple_file_types(populated_context, store, cli_runner):
+def test_get_files_with_multiple_file_types(populated_context: dict, store: Store):
     """Test fetching files filtering by multiple file types."""
-
+    cli_runner = CliRunner()
     # GIVEN a store with files of different file types
     vcf_file = File(file_type="vcf", path="path/to/vcf/file")
     bam_file = File(file_type="bam", path="path/to/bam/file")
