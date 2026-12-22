@@ -106,6 +106,31 @@ def test_get_files_with_file_type(populated_context, store, cli_runner, vcf_tag_
     assert other_file.path not in result.output
 
 
+def test_get_files_with_multiple_file_types(populated_context, store, cli_runner):
+    """Test fetching files filtering by multiple file types."""
+
+    # GIVEN a store with files of different file types
+    vcf_file = File(file_type="vcf", path="path/to/vcf/file")
+    bam_file = File(file_type="bam", path="path/to/bam/file")
+    other_file = File(file_type="other", path="path/to/other/file")
+    version = Version(created_at=datetime.now(), files=[vcf_file, bam_file, other_file])
+    bundle = Bundle(name="case_1", created_at=datetime.now(), versions=[version])
+    store.session.add(bundle)
+    store.session.commit()
+    populated_context["store"] = store
+
+    # WHEN fetching the files by multiple file types
+    result = cli_runner.invoke(
+        files_cmd, ["-ft", "vcf", "--file-type", "bam", "--json"], obj=populated_context
+    )
+
+    # THEN assert that only the vcf and bam files were fetched
+    assert result.exit_code == 0
+    assert vcf_file.path in result.output
+    assert bam_file.path in result.output
+    assert other_file.path not in result.output
+
+
 def test_get_files_multiple_tags(populated_context, cli_runner, vcf_tag_name, family_tag_name):
     """Test to get files with multiple tags tag from a populated store"""
     # GIVEN a context with a populated store
